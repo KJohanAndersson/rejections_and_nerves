@@ -35,6 +35,58 @@
       width: 100%;
     }
 
+    .landing {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      min-height: 0;
+    }
+
+    .landing-button {
+      display: grid;
+      place-items: center;
+      max-width: 100%;
+      max-height: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .landing-button:focus-visible {
+      outline: 2px solid #25231f;
+      outline-offset: 8px;
+    }
+
+    .landing-image {
+      display: block;
+      width: min(88vw, 1000px);
+      max-height: calc(100dvh - 36px);
+      object-fit: contain;
+      transition: transform 180ms ease, filter 180ms ease;
+      user-select: none;
+    }
+
+    .landing-button:hover .landing-image,
+    .landing-button:focus-visible .landing-image {
+      transform: scale(1.04);
+      filter: drop-shadow(0 8px 12px rgb(36 35 31 / 22%));
+    }
+
+    .comic-frame {
+      display: none;
+    }
+
+    body:not(.started) footer,
+    body.started .landing {
+      display: none;
+    }
+
+    body.started .comic-frame {
+      display: block;
+    }
+
     .comic-frame {
       position: relative;
       width: min(100%, calc((100dvh - 106px) * 4 / 3));
@@ -351,14 +403,8 @@
       background: transparent;
     }
 
-    .fade-to-black {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      background: #000;
-      opacity: 0;
-      pointer-events: none;
-      animation: fade-to-black 4s ease-in forwards;
+    .comic-image.fading-out {
+      animation: fade-out 4s ease-in forwards;
     }
 
     .ending {
@@ -371,12 +417,12 @@
       justify-content: center;
       gap: 18px;
       padding: 24px;
-      background: #000;
-      color: #fff;
+      background: transparent;
+      color: #000;
       text-align: center;
       opacity: 0;
       visibility: hidden;
-      transition: opacity 600ms ease;
+      transition: opacity 4s ease-in;
       pointer-events: none;
     }
 
@@ -404,7 +450,7 @@
       border: 0;
       border-radius: 0;
       background: transparent;
-      color: #fff;
+      color: #000;
       font-size: clamp(16px, 2.5vw, 22px);
       text-decoration: underline;
       text-underline-offset: 4px;
@@ -412,12 +458,12 @@
 
     .restart:hover {
       background: transparent;
-      color: #d7d7d7;
+      color: #555;
     }
 
-    @keyframes fade-to-black {
+    @keyframes fade-out {
       to {
-        opacity: 1;
+        opacity: 0;
       }
     }
 
@@ -491,6 +537,11 @@
 </head>
 <body>
   <main>
+    <div class="landing">
+      <button class="landing-button" id="landingButton" type="button" aria-label="Start the comic">
+        <img class="landing-image" src="assets/img/main_title.png" alt="">
+      </button>
+    </div>
     <div class="comic-frame" id="comicFrame">
       <img class="comic-image" id="comicImage" src="assets/img/s1p1.png" alt="Interactive comic panel">
       <img class="thought-image" data-thought="thought_ai.png" src="assets/img/thought_ai.png" alt="">
@@ -534,8 +585,24 @@
       "s3p1", "s3p2", "s3p3", "s3p4", "s3p5", "s3p6", "s3p7"
     ];
     const thoughtOverlayNames = ["ai", "kom", "gd", "id", "web"];
+    const audioSources = {
+      thinking: "assets/audio/thinking.mp3",
+      type: "assets/audio/type.mp3",
+      haptic: "assets/audio/haptic.mp3",
+      inhale: "assets/audio/inhale.mp3",
+      exhale: "assets/audio/exhale.mp3"
+    };
+    const audioCueByScene = {
+      s1p3: "thinking",
+      s1p5: "type",
+      phone_2: "haptic",
+      inhale: "inhale",
+      exhale: "exhale"
+    };
+    const audioPlayers = {};
     const thoughtImages = [...document.querySelectorAll(".thought-image")];
     const thoughtHotspots = [...document.querySelectorAll(".thought-hotspot")];
+    const landingButton = document.getElementById("landingButton");
     const comicFrame = document.getElementById("comicFrame");
     const comicImage = document.getElementById("comicImage");
     const progress = document.getElementById("progress");
@@ -561,7 +628,7 @@
     let spaceHeld = false;
     let spaceReleaseCount = 0;
     let finalBreathTimer = null;
-    let fadingPanel = null;
+    let activeAudioCue = null;
     let searchTransitionPending = false;
     let confirmTransitionPending = false;
     let panelTransitionTimer = null;
@@ -577,6 +644,31 @@
     function currentPanel() {
       return panels[panelIndex];
     }
+
+    function playAudioCue(cue) {
+      if (cue === activeAudioCue) {
+        return;
+      }
+      activeAudioCue = cue;
+      if (!cue) {
+        return;
+      }
+
+      let audio = audioPlayers[cue];
+      if (!audio) {
+        audio = new Audio(audioSources[cue]);
+        audioPlayers[cue] = audio;
+      }
+      audio.currentTime = 0;
+      audio.play().catch((error) => {
+        console.error(`Unable to play ${cue} audio:`, error);
+      });
+    }
+
+    landingButton.addEventListener("click", () => {
+      document.body.classList.add("started");
+      updateView();
+    });
 
     function updateView() {
       const panel = currentPanel();
@@ -604,6 +696,7 @@
         s2p2_1: "mail_1",
         s2p4_1: "mail_1"
       }[panel];
+      playAudioCue(audioCueByScene[imageName] || audioCueByScene[specialPanel] || null);
       panelOverlay.classList.toggle("visible", Boolean(specialPanel));
       panelOverlay.classList.toggle("phone-overlay", panel === "s2p1_2");
       panelOverlay.classList.toggle("mail-overlay", panel === "s2p2_1");
@@ -623,10 +716,11 @@
       ].includes(panel);
       proceedOverlay.classList.toggle("visible", hasProceed);
       proceedHotspot.classList.toggle("visible", hasProceed);
-      previousOverlay.classList.toggle("visible", panelIndex > 0);
+      const hasPrevious = panelIndex > 0 && panel !== "s3p7";
+      previousOverlay.classList.toggle("visible", hasPrevious);
       previousOverlay.classList.toggle("disabled", panelIndex === 0);
-      previousHotspot.classList.toggle("visible", panelIndex > 0);
-      previousHotspot.disabled = panelIndex === 0;
+      previousHotspot.classList.toggle("visible", hasPrevious);
+      previousHotspot.disabled = !hasPrevious;
       const hasSelectedThought = panel === "s1p3" && thoughtSelected;
       confirmOverlay.classList.toggle("visible", hasSelectedThought);
       confirmHotspot.classList.toggle("visible", hasSelectedThought);
@@ -652,17 +746,8 @@
           }
         }, 3000);
       }
-      ending.classList.remove("visible");
-
-      if (panel === "s3p7" && fadingPanel !== panel) {
-        fadingPanel = panel;
-        const fadeOverlay = document.createElement("div");
-        fadeOverlay.className = "fade-to-black";
-        fadeOverlay.addEventListener("animationend", () => {
-          ending.classList.add("visible");
-        }, { once: true });
-        comicFrame.append(fadeOverlay);
-      }
+      ending.classList.toggle("visible", panel === "s3p7");
+      comicImage.classList.toggle("fading-out", panel === "s3p7");
 
       thoughtImages.forEach((image, index) => {
         image.classList.toggle(
@@ -780,11 +865,6 @@
       spaceReleaseCount = 0;
       window.clearTimeout(finalBreathTimer);
       finalBreathTimer = null;
-      fadingPanel = null;
-      const fadeOverlay = comicFrame.querySelector(".fade-to-black");
-      if (fadeOverlay) {
-        fadeOverlay.remove();
-      }
       window.clearTimeout(panelTransitionTimer);
       updateView();
     }
@@ -855,9 +935,9 @@
           spaceHeld = true;
           updateView();
         }
-      } else if (event.code === "ArrowRight") {
+      } else if (event.code === "ArrowRight" && document.body.classList.contains("started")) {
         advance();
-      } else if (event.code === "ArrowLeft") {
+      } else if (event.code === "ArrowLeft" && document.body.classList.contains("started")) {
         goBack();
       }
     });
