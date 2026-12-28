@@ -159,6 +159,12 @@ body.started .comic-frame {
   left: 2%;
 }
 
+.story-text-panel.top-center {
+  top: 2%;
+  left: 50%;
+  transform: translateX(-50%) translateZ(0) skew(-6deg);
+}
+
 .story-text-panel.top-right {
   top: 2%;
   right: 2%;
@@ -169,9 +175,83 @@ body.started .comic-frame {
   left: 2%;
 }
 
+.story-text-panel.bottom-center {
+  bottom: 16%;
+  left: 50%;
+  transform: translateX(-50%) translateZ(0) skew(-6deg);
+}
+
 .story-text-panel.bottom-right {
   right: 2%;
   bottom: 16%;
+}
+
+.comic-page[data-panel="s3p6_2"] .story-text-panel.bottom-right {
+  top: auto;
+  right: max(3%, 18px);
+  bottom: 16%;
+  left: auto;
+}
+
+.breath-charger {
+  position: absolute;
+  z-index: 2;
+  top: 48%;
+  right: 4%;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.breath-charger.visible {
+  display: flex;
+}
+
+.breath-ring {
+  display: grid;
+  place-items: center;
+  width: clamp(45px, 15.4vw, 157px);
+  aspect-ratio: 1;
+  border: 2px dashed rgb(255 255 255 / 55%);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  pointer-events: auto;
+}
+
+.breath-ring:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.breath-ring[aria-disabled="true"] {
+  cursor: default;
+}
+
+.breath-ball {
+  width: calc(100% - 4px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  transform: scale(0.15);
+  pointer-events: none;
+}
+
+.breath-count {
+  color: #fff;
+  font-family: inherit;
+  font-size: clamp(2rem, 5vw, 4rem);
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  pointer-events: none;
 }
 
 .story-text-panel span {
@@ -559,23 +639,39 @@ button.thought-hotspot:hover:not(:disabled) {
   display: block;
 }
 
-.restart {
-  width: auto;
-  height: auto;
-  padding: 8px 12px;
+.home-button {
+  display: grid;
+  place-items: center;
+  width: clamp(48px, 8vw, 88px);
+  aspect-ratio: 1;
+  padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: #101720;
-  font-family: inherit;
-  font-size: clamp(16px, 2.5vw, 22px);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  cursor: pointer;
 }
 
-.restart:hover {
-  background: transparent;
-  color: #101720;
+.home-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 150ms ease, filter 150ms ease;
+}
+
+.home-button:hover .home-image,
+.home-button:focus-visible .home-image {
+  transform: scale(1.08);
+  filter: drop-shadow(0 8px 12px rgb(36 35 31 / 22%));
+}
+
+.home-button:active .home-image {
+  transform: scale(0.94);
+}
+
+.home-button:focus-visible {
+  outline: 2px solid #25231f;
+  outline-offset: 4px;
 }
 
 @keyframes fade-out {
@@ -591,5 +687,16 @@ button.thought-hotspot:hover:not(:disabled) {
 
   .comic-frame {
     width: 100%;
+  }
+
+  .comic-page[data-panel="s3p6_2"] .story-text-panel.bottom-right {
+    right: auto;
+    bottom: 20%;
+    left: 2%;
+  }
+
+  .breath-charger {
+    top: 48%;
+    right: 3%;
   }
 }

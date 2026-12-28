@@ -1,7 +1,7 @@
 const panels = [
   "s1p1", "s1p2", "s1p3", "s1p4", "s1p5",
   "s2p1", "s2p1_2", "s2p2_1", "s2p2_2", "s2p3", "s2p4_1", "s2p4_2", "s2p5",
-  "s3p1", "s3p2", "s3p3", "s3p4", "s3p5", "s3p6", "s3p7"
+  "s3p1", "s3p2", "s3p3", "s3p4", "s3p5", "s3p6", "s3p6_2", "s3p7"
 ];
 const thoughtOverlayNames = ["ai", "kom", "gd", "id", "web"];
 const thoughtFieldLabels = ["AI", "kommunikation", "grafisk design", "interaktionsdesign", "webbdesign"];
@@ -19,6 +19,9 @@ const audioCueByScene = {
   inhale: "inhale",
   exhale: "exhale"
 };
+const BREATH_PANEL = "s3p6_2";
+const BREATH_DURATION = 1500;
+const BREATH_SCORE_AT = 0.95;
 const audioPlayers = {};
 const thoughtImages = [...document.querySelectorAll(".thought-image")];
 const thoughtHotspots = [...document.querySelectorAll(".thought-hotspot")];
@@ -29,7 +32,7 @@ const comicPages = [...document.querySelectorAll(".comic-page")];
 const storyTextPanels = [...document.querySelectorAll(".story-text-panel")];
 const selectedField = document.getElementById("selectedField");
 const ending = document.getElementById("ending");
-const restartButton = document.getElementById("restart");
+const homeButton = document.getElementById("homeButton");
 const selectedThoughtOverlay = document.getElementById("selectedThoughtOverlay");
 const searchButtonOverlay = document.getElementById("searchButtonOverlay");
 const searchButtonHotspot = document.getElementById("searchButtonHotspot");
@@ -43,11 +46,20 @@ const previousHotspot = document.getElementById("previousHotspot");
 const confirmHotspot = document.getElementById("confirmHotspot");
 const panelHotspot = document.getElementById("panelHotspot");
 const cancelHotspot = document.getElementById("cancelHotspot");
+const breathCharger = document.getElementById("breathCharger");
+const breathRing = document.getElementById("breathRing");
+const breathBall = document.getElementById("breathBall");
+const breathCountDisplay = document.getElementById("breathCount");
 let panelIndex = 0;
 let thoughtSelected = false;
 let selectedThoughtIndex = 0;
-let spaceHeld = false;
-let spaceReleaseCount = 0;
+let breathHeld = false;
+let activeBreathInput = null;
+let breathCanScore = false;
+let breathCount = 0;
+let breathLevel = 0;
+let lastBreathFrame = null;
+let breathAnimationFrame = null;
 let finalBreathTimer = null;
 let activeAudioCue = null;
 let searchTransitionPending = false;
@@ -64,6 +76,125 @@ const thoughtCancelPositions = [
 
 function currentPanel() {
   return panels[panelIndex];
+}
+
+function updateBreathBall(now) {
+  const near = Math.max(0, 1 - Math.min(breathLevel, 1 - breathLevel) / 0.15);
+  const strength = breathLevel > 0.5 ? near * 0.5 : near;
+  const time = now / 1000;
+  const radius = (index) =>
+    `${50 + strength * 4.5 * Math.sin(time * (4 + index % 3) + index * 1.9)}%`;
+  breathBall.style.borderRadius =
+    `${radius(0)} ${radius(1)} ${radius(2)} ${radius(3)} / ` +
+    `${radius(4)} ${radius(5)} ${radius(6)} ${radius(7)}`;
+  const squish = strength * 0.015 * Math.sin(time * 6);
+  const scale = 0.15 + breathLevel * 0.85;
+  breathBall.style.transform = `scale(${scale * (1 + squish)}, ${scale * (1 - squish)})`;
+}
+
+function animateBreath(now) {
+  breathAnimationFrame = null;
+  if (currentPanel() !== BREATH_PANEL) {
+    lastBreathFrame = null;
+    return;
+  }
+
+  const step = lastBreathFrame === null ? 0 : (now - lastBreathFrame) / BREATH_DURATION;
+  lastBreathFrame = now;
+  let finalBreathScored = false;
+
+  if (breathCount < 3) {
+    if (breathHeld) {
+      breathLevel = 1 - Math.max(0, Math.sqrt(1 - breathLevel) - step) ** 2;
+    } else {
+      breathLevel = Math.max(0, Math.sqrt(breathLevel) - step) ** 2;
+    }
+
+    if (breathHeld && breathCanScore && breathLevel >= BREATH_SCORE_AT) {
+      breathCanScore = false;
+      breathCount += 1;
+      breathCountDisplay.textContent = `${breathCount}/3`;
+      breathRing.setAttribute("aria-disabled", String(breathCount >= 3));
+      finalBreathScored = breathCount === 3;
+    }
+
+    if (breathCount < 3 || finalBreathScored) {
+      updateBreathBall(now);
+    }
+  } else if (!breathHeld && breathLevel > 0) {
+    breathLevel = Math.max(0, Math.sqrt(breathLevel) - step) ** 2;
+    updateBreathBall(now);
+  }
+
+  if (breathCount < 3 || (!breathHeld && breathLevel > 0)) {
+    breathAnimationFrame = window.requestAnimationFrame(animateBreath);
+  }
+}
+
+function updateBreathAnimation(panel) {
+  breathCharger.classList.toggle("visible", panel === BREATH_PANEL);
+  if (panel === BREATH_PANEL && breathAnimationFrame === null) {
+    lastBreathFrame = null;
+    breathAnimationFrame = window.requestAnimationFrame(animateBreath);
+  } else if (panel !== BREATH_PANEL && breathAnimationFrame !== null) {
+    window.cancelAnimationFrame(breathAnimationFrame);
+    breathAnimationFrame = null;
+    lastBreathFrame = null;
+  }
+}
+
+function resetBreathState() {
+  window.clearTimeout(finalBreathTimer);
+  finalBreathTimer = null;
+  breathHeld = false;
+  activeBreathInput = null;
+  breathCanScore = false;
+  breathCount = 0;
+  breathLevel = 0;
+  lastBreathFrame = null;
+  breathCountDisplay.textContent = "0/3";
+  breathRing.setAttribute("aria-disabled", "false");
+  breathRing.setAttribute("aria-pressed", "false");
+  breathBall.style.borderRadius = "50%";
+  breathBall.style.transform = "scale(0.15)";
+}
+
+function startFinalBreathTimer() {
+  if (breathCount !== 3 || finalBreathTimer !== null) {
+    return;
+  }
+
+  finalBreathTimer = window.setTimeout(() => {
+    finalBreathTimer = null;
+    if (currentPanel() === BREATH_PANEL && breathCount === 3 && !breathHeld) {
+      panelIndex += 1;
+      updateView();
+    }
+  }, 3000);
+}
+
+function pressBreath(input) {
+  if (currentPanel() !== BREATH_PANEL || breathCount >= 3 || breathHeld) {
+    return;
+  }
+
+  breathHeld = true;
+  activeBreathInput = input;
+  breathCanScore = breathLevel === 0;
+  breathRing.setAttribute("aria-pressed", "true");
+  updateView();
+}
+
+function releaseBreath(input) {
+  if (!breathHeld || activeBreathInput !== input) {
+    return;
+  }
+
+  breathHeld = false;
+  activeBreathInput = null;
+  breathRing.setAttribute("aria-pressed", "false");
+  updateView();
+  startFinalBreathTimer();
 }
 
 function getCaptionEdgeCenter(textPanel, edge) {
@@ -162,7 +293,7 @@ function stackStoryTextPanels() {
       textPanel.classList.remove("caption-connected");
     });
   });
-  const positionClasses = ["top-left", "top-right", "bottom-left", "bottom-right"];
+  const positionClasses = ["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right"];
   const stackGap = 16;
   const pageRect = page.getBoundingClientRect();
 
@@ -218,6 +349,7 @@ landingButton.addEventListener("click", () => {
 
 function updateView() {
   const panel = currentPanel();
+  updateBreathAnimation(panel);
   selectedField.textContent = thoughtFieldLabels[selectedThoughtIndex];
   storyTextPanels.forEach((textPanel) => {
     textPanel.classList.toggle("visible", textPanel.closest(".comic-page")?.dataset.panel === panel);
@@ -226,12 +358,12 @@ function updateView() {
   comicFrame.classList.toggle("search-only", panel === "s1p4");
   comicFrame.classList.remove("thought-hovering");
   thoughtImages.forEach((image) => image.classList.remove("hovered"));
-  const imageName = panel === "s3p6"
-    ? spaceHeld
+  const imageName = panel === BREATH_PANEL
+    ? breathHeld
       ? "inhale"
-      : spaceReleaseCount > 0
+      : breathCount > 0
         ? "exhale"
-        : panel
+        : "neutral"
     : panel;
   comicImage.src = `assets/img/${imageName}.png`;
   comicImage.alt = `Comic panel ${imageName}`;
@@ -263,7 +395,7 @@ function updateView() {
   panelHotspot.classList.toggle("mail-hotspot", panel === "s2p2_1" || panel === "s2p4_1");
   panelHotspot.setAttribute("aria-label", panel === "s2p1_2" ? "Open phone" : "Open mail");
   const hasProceed = ![
-    "s1p3", "s1p4", "s2p1", "s2p1_2", "s2p2_1", "s2p4_1", "s3p6", "s3p7"
+    "s1p3", "s1p4", "s2p1", "s2p1_2", "s2p2_1", "s2p4_1", BREATH_PANEL, "s3p7"
   ].includes(panel);
   proceedOverlay.classList.toggle("visible", hasProceed);
   proceedHotspot.classList.toggle("visible", hasProceed);
@@ -317,7 +449,7 @@ function updateView() {
 function advance() {
   if (currentPanel() === "s1p3" || currentPanel() === "s1p4" ||
       currentPanel() === "s2p1" || currentPanel() === "s2p1_2" ||
-      currentPanel() === "s2p2_1" || currentPanel() === "s3p6" ||
+      currentPanel() === "s2p2_1" || currentPanel() === BREATH_PANEL ||
       currentPanel() === "s3p7") {
     return;
   }
@@ -375,11 +507,8 @@ function continueFromConfirmButton() {
 
 function goBack() {
   if (panelIndex > 0) {
-    if (currentPanel() === "s3p6") {
-      window.clearTimeout(finalBreathTimer);
-      finalBreathTimer = null;
-      spaceHeld = false;
-      spaceReleaseCount = 0;
+    if (currentPanel() === BREATH_PANEL || panels[panelIndex - 1] === BREATH_PANEL) {
+      resetBreathState();
     }
     panelIndex -= 1;
     thoughtSelected = false;
@@ -387,15 +516,14 @@ function goBack() {
   }
 }
 
-function restart() {
+function returnToLanding() {
   panelIndex = 0;
   thoughtSelected = false;
   selectedThoughtIndex = 0;
-  spaceHeld = false;
-  spaceReleaseCount = 0;
-  window.clearTimeout(finalBreathTimer);
-  finalBreathTimer = null;
+  resetBreathState();
   window.clearTimeout(panelTransitionTimer);
+  panelTransitionTimer = null;
+  document.body.classList.remove("started");
   updateView();
 }
 
@@ -453,17 +581,29 @@ cancelHotspot.addEventListener("click", () => {
   thoughtSelected = false;
   updateView();
 });
-restartButton.addEventListener("click", (event) => {
+homeButton.addEventListener("click", (event) => {
   event.stopPropagation();
-  restart();
+  returnToLanding();
 });
 
+breathRing.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0 || currentPanel() !== BREATH_PANEL) {
+    return;
+  }
+  event.preventDefault();
+  breathRing.setPointerCapture(event.pointerId);
+  pressBreath("pointer");
+});
+["pointerup", "pointercancel", "lostpointercapture"].forEach((eventName) => {
+  breathRing.addEventListener(eventName, () => releaseBreath("pointer"));
+});
+breathRing.addEventListener("contextmenu", (event) => event.preventDefault());
+
 document.addEventListener("keydown", (event) => {
-  if (event.code === "Space" && currentPanel() === "s3p6" && spaceReleaseCount < 3) {
+  if (event.code === "Space" && currentPanel() === BREATH_PANEL) {
     event.preventDefault();
-    if (!spaceHeld) {
-      spaceHeld = true;
-      updateView();
+    if (!event.repeat) {
+      pressBreath("keyboard");
     }
   } else if (event.code === "ArrowRight" && document.body.classList.contains("started")) {
     advance();
@@ -473,26 +613,15 @@ document.addEventListener("keydown", (event) => {
 });
 
 document.addEventListener("keyup", (event) => {
-  if (event.code === "Space" && spaceHeld) {
-    spaceHeld = false;
-    spaceReleaseCount += 1;
-    if (spaceReleaseCount === 3) {
-      finalBreathTimer = window.setTimeout(() => {
-        finalBreathTimer = null;
-        if (currentPanel() === "s3p6" && spaceReleaseCount === 3) {
-          panelIndex += 1;
-        }
-        updateView();
-      }, 2000);
-    }
-    updateView();
+  if (event.code === "Space" && activeBreathInput === "keyboard") {
+    event.preventDefault();
+    releaseBreath("keyboard");
   }
 });
 
 window.addEventListener("blur", () => {
-  if (spaceHeld) {
-    spaceHeld = false;
-    updateView();
+  if (activeBreathInput) {
+    releaseBreath(activeBreathInput);
   }
 });
 

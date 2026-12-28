@@ -55,13 +55,37 @@
       <section class="comic-page" data-panel="s2p4_2" aria-label="Comic page s2p4_2">
         <p class="caption story-text-panel bottom-right"><span>Studenter kan inte tro att det är sant... Ett företag har nappat på ansökan och vill boka in en intervju!</span></p>
       </section>
-      <section class="comic-page" data-panel="s2p5" aria-label="Comic page s2p5"></section>
-      <section class="comic-page" data-panel="s3p1" aria-label="Comic page s3p1"></section>
-      <section class="comic-page" data-panel="s3p2" aria-label="Comic page s3p2"></section>
-      <section class="comic-page" data-panel="s3p3" aria-label="Comic page s3p3"></section>
-      <section class="comic-page" data-panel="s3p4" aria-label="Comic page s3p4"></section>
-      <section class="comic-page" data-panel="s3p5" aria-label="Comic page s3p5"></section>
+      <section class="comic-page" data-panel="s2p5" aria-label="Comic page s2p5">
+        <p class="caption story-text-panel top-right"><span>HURRA!</span></p>
+      </section>
+      <section class="comic-page" data-panel="s3p1" aria-label="Comic page s3p1">
+        <p class="caption story-text-panel bottom-right"><span>Tack vare goda förberedelser känner sig studenten trygg och självsäker under intervjun.</span></p>
+      </section>
+      <section class="comic-page" data-panel="s3p2" aria-label="Comic page s3p2">
+        <p class="caption story-text-panel top-left"><span>Intervjun går strålande och praktikplatsen är äntligen säkrad!</span></p>
+      </section>
+      <section class="comic-page" data-panel="s3p3" aria-label="Comic page s3p3">
+        <p class="caption story-text-panel top-right"><span>Tiden springer förbi...</span></p>
+        <p class="caption story-text-panel top-right"><span>Idag är studentens första dag på praktiken...
+        </span></p>
+      </section>
+      <section class="comic-page" data-panel="s3p4" aria-label="Comic page s3p4">
+        <p class="caption story-text-panel top-right"><span>På vägen till praktikplatsen rusar tankarna i studentens huvud...</span></p>
+      </section>
+      <section class="comic-page" data-panel="s3p5" aria-label="Comic page s3p5">
+        <p class="caption story-text-panel bottom-right"><span>Utanför byggnaden stannar studenten upp för att samla sig...
+        </span></p>
+      </section>
       <section class="comic-page" data-panel="s3p6" aria-label="Comic page s3p6"></section>
+      <section class="comic-page" data-panel="s3p6_2" aria-label="Comic page s3p6_2">
+        <p class="caption story-text-panel bottom-right"><span>[Håll in SPACE eller klicka och håll in i cirkeln för att ta tre djupa andetag.]</span></p>
+        <div class="breath-charger" id="breathCharger">
+          <div class="breath-ring" id="breathRing" role="button" tabindex="0" aria-label="Håll för att ta ett andetag" aria-disabled="false" aria-pressed="false">
+            <div class="breath-ball" id="breathBall" aria-hidden="true"></div>
+          </div>
+          <div class="breath-count" id="breathCount" aria-live="polite">0/3</div>
+        </div>
+      </section>
       <section class="comic-page" data-panel="s3p7" aria-label="Comic page s3p7"></section>
       <img class="thought-image" data-thought="thought_ai.png" src="assets/img/thought_ai.png" alt="">
       <img class="thought-image" data-thought="thought_com.png" src="assets/img/thought_com.png" alt="">
@@ -88,7 +112,9 @@
       <button class="cancel-hotspot" id="cancelHotspot" aria-label="Change selected thought"></button>
       <div class="ending" id="ending" aria-live="polite">
         <p class="ending-message"><span>Ingen stress.</span><span>Det löser sig.</span></p>
-        <button class="restart" id="restart" type="button">Börja om</button>
+        <button class="home-button" id="homeButton" type="button" aria-label="Return to the landing page">
+          <img class="home-image" src="assets/img/home.png" alt="">
+        </button>
       </div>
     </div>
   </main>
