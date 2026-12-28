@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Interactive Comic</title>
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap" rel="stylesheet">
@@ -19,10 +20,32 @@
     </div>
     <div class="comic-frame" id="comicFrame">
       <img class="comic-image" id="comicImage" src="assets/img/s1p1.png" alt="Interactive comic panel">
-      <p class="story-text-panel top-left"><span>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Dolorum, porro optio alias ipsum, doloremque beatae magni animi est modi facere eveniet. Sunt dolorem ad pariatur vero voluptas maxime quisquam ipsam.</span></p>
-      <p class="story-text-panel top-right"><span>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Sit incidunt ipsum deserunt odio et dolorum ea, eius ad laborum in.</span></p>
-      <p class="story-text-panel bottom-left"><span>Lorem ipsum dolor sit amet consectetur adipisicing elit. Quidem, vitae.</span></p>
-      <p class="story-text-panel bottom-right"><span>Lorem ipsum dolor sit.</span></p>
+      <section class="comic-page" data-panel="s1p1" aria-label="Comic page s1p1">
+        <p class="caption story-text-panel top-left"><span>En designstudent sitter hemma vid sin dator och stirrar blankt på skärmen.</span></p>
+      </section>
+      <section class="comic-page" data-panel="s1p2" aria-label="Comic page s1p2">
+        <p class="caption story-text-panel top-right"><span>Höstens VFU närmar sig, och informationen finns där på skärmen. Ändå kvarstår den stora frågan: vilken inriktning känns egentligen rätt?</span></p>
+      </section>
+      <section class="comic-page" data-panel="s1p3" aria-label="Comic page s1p3"></section>
+      <section class="comic-page" data-panel="s1p4" aria-label="Comic page s1p4">
+        <p class="caption story-text-panel top-left"><span>Efter lång betänketid beslutar studenten sig för att söka efter företag inom <span class="selected-field" id="selectedField"></span>.</span></p>
+      </section>
+      <section class="comic-page" data-panel="s1p5" aria-label="Comic page s1p5"></section>
+      <section class="comic-page" data-panel="s2p1" aria-label="Comic page s2p1"></section>
+      <section class="comic-page" data-panel="s2p1_2" aria-label="Comic page s2p1_2"></section>
+      <section class="comic-page" data-panel="s2p2_1" aria-label="Comic page s2p2_1"></section>
+      <section class="comic-page" data-panel="s2p2_2" aria-label="Comic page s2p2_2"></section>
+      <section class="comic-page" data-panel="s2p3" aria-label="Comic page s2p3"></section>
+      <section class="comic-page" data-panel="s2p4_1" aria-label="Comic page s2p4_1"></section>
+      <section class="comic-page" data-panel="s2p4_2" aria-label="Comic page s2p4_2"></section>
+      <section class="comic-page" data-panel="s2p5" aria-label="Comic page s2p5"></section>
+      <section class="comic-page" data-panel="s3p1" aria-label="Comic page s3p1"></section>
+      <section class="comic-page" data-panel="s3p2" aria-label="Comic page s3p2"></section>
+      <section class="comic-page" data-panel="s3p3" aria-label="Comic page s3p3"></section>
+      <section class="comic-page" data-panel="s3p4" aria-label="Comic page s3p4"></section>
+      <section class="comic-page" data-panel="s3p5" aria-label="Comic page s3p5"></section>
+      <section class="comic-page" data-panel="s3p6" aria-label="Comic page s3p6"></section>
+      <section class="comic-page" data-panel="s3p7" aria-label="Comic page s3p7"></section>
       <img class="thought-image" data-thought="thought_ai.png" src="assets/img/thought_ai.png" alt="">
       <img class="thought-image" data-thought="thought_com.png" src="assets/img/thought_com.png" alt="">
       <img class="thought-image" data-thought="thought_gd.png" src="assets/img/thought_gd.png" alt="">

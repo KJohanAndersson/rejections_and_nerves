@@ -4,6 +4,7 @@ const panels = [
   "s3p1", "s3p2", "s3p3", "s3p4", "s3p5", "s3p6", "s3p7"
 ];
 const thoughtOverlayNames = ["ai", "kom", "gd", "id", "web"];
+const thoughtFieldLabels = ["AI", "kommunikation", "grafisk design", "interaktionsdesign", "webbdesign"];
 const audioSources = {
   thinking: "assets/audio/thinking.mp3",
   type: "assets/audio/type.mp3",
@@ -25,6 +26,7 @@ const landingButton = document.getElementById("landingButton");
 const comicFrame = document.getElementById("comicFrame");
 const comicImage = document.getElementById("comicImage");
 const storyTextPanels = [...document.querySelectorAll(".story-text-panel")];
+const selectedField = document.getElementById("selectedField");
 const progress = document.getElementById("progress");
 const hint = document.getElementById("hint");
 const ending = document.getElementById("ending");
@@ -92,8 +94,9 @@ landingButton.addEventListener("click", () => {
 
 function updateView() {
   const panel = currentPanel();
+  selectedField.textContent = thoughtFieldLabels[selectedThoughtIndex];
   storyTextPanels.forEach((textPanel) => {
-    textPanel.classList.toggle("visible", panel === "s1p1");
+    textPanel.classList.toggle("visible", textPanel.closest(".comic-page")?.dataset.panel === panel);
   });
   comicFrame.classList.toggle("search-only", panel === "s1p4");
   comicFrame.classList.remove("thought-hovering");
