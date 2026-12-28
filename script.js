@@ -25,10 +25,9 @@ const thoughtHotspots = [...document.querySelectorAll(".thought-hotspot")];
 const landingButton = document.getElementById("landingButton");
 const comicFrame = document.getElementById("comicFrame");
 const comicImage = document.getElementById("comicImage");
+const comicPages = [...document.querySelectorAll(".comic-page")];
 const storyTextPanels = [...document.querySelectorAll(".story-text-panel")];
 const selectedField = document.getElementById("selectedField");
-const progress = document.getElementById("progress");
-const hint = document.getElementById("hint");
 const ending = document.getElementById("ending");
 const restartButton = document.getElementById("restart");
 const selectedThoughtOverlay = document.getElementById("selectedThoughtOverlay");
@@ -67,6 +66,131 @@ function currentPanel() {
   return panels[panelIndex];
 }
 
+function getCaptionEdgeCenter(textPanel, edge) {
+  const rect = textPanel.getBoundingClientRect();
+  const transform = new DOMMatrixReadOnly(getComputedStyle(textPanel).transform);
+  const verticalOffset = edge === "bottom"
+    ? textPanel.offsetHeight / 2
+    : -textPanel.offsetHeight / 2;
+  return rect.left + rect.width / 2 + transform.c * verticalOffset;
+}
+
+function getCaptionGeometry(textPanel, pageRect) {
+  const rect = textPanel.getBoundingClientRect();
+  const styles = getComputedStyle(textPanel);
+  const transform = new DOMMatrixReadOnly(styles.transform);
+  const borderInset = 2.5;
+  const halfWidth = Number.parseFloat(styles.width) / 2;
+  const topCenterX = getCaptionEdgeCenter(textPanel, "top") +
+    transform.c * borderInset - pageRect.left;
+  const bottomCenterX = getCaptionEdgeCenter(textPanel, "bottom") -
+    transform.c * borderInset - pageRect.left;
+  const top = rect.top - pageRect.top + borderInset;
+  const bottom = rect.bottom - pageRect.top - borderInset;
+
+  return {
+    topLeft: { x: topCenterX - halfWidth + borderInset, y: top },
+    topRight: { x: topCenterX + halfWidth - borderInset, y: top },
+    topCenter: { x: topCenterX, y: top },
+    bottomLeft: { x: bottomCenterX - halfWidth + borderInset, y: bottom },
+    bottomRight: { x: bottomCenterX + halfWidth - borderInset, y: bottom },
+    bottomCenter: { x: bottomCenterX, y: bottom }
+  };
+}
+
+function createCaptionStackShape(page, textPanels, pageRect) {
+  const geometry = textPanels.map((textPanel) => getCaptionGeometry(textPanel, pageRect));
+  const upperTailHalfWidth = 11;
+  const lowerTailHalfWidth = 9;
+  const commands = [
+    `M ${geometry[0].topLeft.x},${geometry[0].topLeft.y}`,
+    `L ${geometry[0].topRight.x},${geometry[0].topRight.y}`
+  ];
+
+  geometry.forEach((current, index) => {
+    commands.push(`L ${current.bottomRight.x},${current.bottomRight.y}`);
+    if (index < geometry.length - 1) {
+      const next = geometry[index + 1];
+      commands.push(
+        `L ${current.bottomCenter.x + upperTailHalfWidth},${current.bottomCenter.y}`,
+        `L ${next.topCenter.x + lowerTailHalfWidth},${next.topCenter.y}`,
+        `L ${next.topRight.x},${next.topRight.y}`
+      );
+    }
+  });
+
+  const last = geometry[geometry.length - 1];
+  commands.push(`L ${last.bottomLeft.x},${last.bottomLeft.y}`);
+  for (let index = geometry.length - 1; index >= 0; index -= 1) {
+    const current = geometry[index];
+    commands.push(`L ${current.topLeft.x},${current.topLeft.y}`);
+    if (index > 0) {
+      const previous = geometry[index - 1];
+      commands.push(
+        `L ${current.topCenter.x - lowerTailHalfWidth},${current.topCenter.y}`,
+        `L ${previous.bottomCenter.x - upperTailHalfWidth},${previous.bottomCenter.y}`,
+        `L ${previous.bottomLeft.x},${previous.bottomLeft.y}`
+      );
+    }
+  }
+  commands.push("Z");
+
+  const shape = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  shape.classList.add("caption-stack-shape");
+  shape.setAttribute("aria-hidden", "true");
+  shape.setAttribute("viewBox", `0 0 ${pageRect.width} ${pageRect.height}`);
+  shape.setAttribute("preserveAspectRatio", "none");
+  const outline = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  outline.setAttribute("d", commands.join(" "));
+  outline.setAttribute("fill", "var(--paper)");
+  outline.setAttribute("stroke", "var(--ink)");
+  outline.setAttribute("stroke-width", "5");
+  outline.setAttribute("stroke-linejoin", "miter");
+  shape.append(outline);
+  page.append(shape);
+}
+
+function stackStoryTextPanels() {
+  const page = comicPages.find((comicPage) => comicPage.dataset.panel === currentPanel());
+  if (!page) {
+    throw new Error(`Missing comic page section: ${currentPanel()}`);
+  }
+
+  comicPages.forEach((comicPage) => {
+    comicPage.querySelectorAll(".caption-stack-shape").forEach((shape) => shape.remove());
+    comicPage.querySelectorAll(".story-text-panel.caption-connected").forEach((textPanel) => {
+      textPanel.classList.remove("caption-connected");
+    });
+  });
+  const positionClasses = ["top-left", "top-right", "bottom-left", "bottom-right"];
+  const stackGap = 16;
+  const pageRect = page.getBoundingClientRect();
+
+  positionClasses.forEach((positionClass) => {
+    const textPanels = [...page.querySelectorAll(`.story-text-panel.${positionClass}`)];
+    textPanels.forEach((textPanel) => {
+      textPanel.style.removeProperty("top");
+      textPanel.style.removeProperty("bottom");
+    });
+
+    for (let index = 1; index < textPanels.length; index += 1) {
+      const previousPanel = textPanels[index - 1];
+      const textPanel = textPanels[index];
+      const previousRect = previousPanel.getBoundingClientRect();
+      const panelRect = textPanel.getBoundingClientRect();
+      const transformOverflow = (panelRect.height - textPanel.offsetHeight) / 2;
+      const top = previousRect.bottom - pageRect.top + stackGap + transformOverflow;
+      textPanel.style.top = `${top}px`;
+      textPanel.style.bottom = "auto";
+    }
+
+    if (textPanels.length > 1) {
+      textPanels.forEach((textPanel) => textPanel.classList.add("caption-connected"));
+      createCaptionStackShape(page, textPanels, pageRect);
+    }
+  });
+}
+
 function playAudioCue(cue) {
   if (cue === activeAudioCue) {
     return;
@@ -98,6 +222,7 @@ function updateView() {
   storyTextPanels.forEach((textPanel) => {
     textPanel.classList.toggle("visible", textPanel.closest(".comic-page")?.dataset.panel === panel);
   });
+  stackStoryTextPanels();
   comicFrame.classList.toggle("search-only", panel === "s1p4");
   comicFrame.classList.remove("thought-hovering");
   thoughtImages.forEach((image) => image.classList.remove("hovered"));
@@ -187,27 +312,6 @@ function updateView() {
     hotspot.classList.toggle("visible", panel === "s1p3" && !thoughtSelected);
     hotspot.disabled = thoughtSelected && isSelectedThought;
   });
-
-  progress.textContent = `${panelIndex + 1} / ${panels.length}`;
-  hint.textContent = panel === "s3p6"
-    ? spaceReleaseCount === 3
-      ? "Andas ut..."
-      : `Ta tre djupa andetag med mellanslag (${spaceReleaseCount}/3)`
-    : panel === "s1p4"
-      ? "Click the search button to continue"
-    : panel === "s1p3"
-      ? thoughtSelected ? "Confirm your choice to continue" : "Click a thought bubble to continue"
-    : panel === "s2p1"
-      ? "Ännu en långsam morgon utan några svar på dina ansökningar."
-    : panel === "s2p1_2"
-      ? "Mobilen vibrerar."
-    : panel === "s2p2_1"
-      ? "Vafalls? Ett mail såhär dags?"
-    : panel === "s2p4_1"
-      ? "Ännu ett mail. Garanterat ännu ett avslag."
-    : panel === "s3p7"
-      ? ""
-      : "Click proceed to continue";
 }
 
 function advance() {
@@ -391,5 +495,7 @@ window.addEventListener("blur", () => {
     updateView();
   }
 });
+
+window.addEventListener("resize", stackStoryTextPanels);
 
 updateView();
