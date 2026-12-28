@@ -78,6 +78,13 @@ function currentPanel() {
   return panels[panelIndex];
 }
 
+function updateEndingScrollFade() {
+  const hasMoreContent =
+    ending.scrollHeight > ending.clientHeight &&
+    ending.scrollTop + ending.clientHeight < ending.scrollHeight - 1;
+  ending.classList.toggle("has-more", ending.classList.contains("visible") && hasMoreContent);
+}
+
 function updateBreathBall(now) {
   const near = Math.max(0, 1 - Math.min(breathLevel, 1 - breathLevel) / 0.15);
   const strength = breathLevel > 0.5 ? near * 0.5 : near;
@@ -295,6 +302,7 @@ function stackStoryTextPanels() {
   });
   const positionClasses = ["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right"];
   const stackGap = 16;
+  const proceedGap = 18;
   const pageRect = page.getBoundingClientRect();
 
   positionClasses.forEach((positionClass) => {
@@ -304,15 +312,35 @@ function stackStoryTextPanels() {
       textPanel.style.removeProperty("bottom");
     });
 
-    for (let index = 1; index < textPanels.length; index += 1) {
-      const previousPanel = textPanels[index - 1];
-      const textPanel = textPanels[index];
-      const previousRect = previousPanel.getBoundingClientRect();
-      const panelRect = textPanel.getBoundingClientRect();
-      const transformOverflow = (panelRect.height - textPanel.offsetHeight) / 2;
-      const top = previousRect.bottom - pageRect.top + stackGap + transformOverflow;
-      textPanel.style.top = `${top}px`;
-      textPanel.style.bottom = "auto";
+    const positionStack = () => {
+      for (let index = 1; index < textPanels.length; index += 1) {
+        const previousPanel = textPanels[index - 1];
+        const textPanel = textPanels[index];
+        const previousRect = previousPanel.getBoundingClientRect();
+        const panelRect = textPanel.getBoundingClientRect();
+        const transformOverflow = (panelRect.height - textPanel.offsetHeight) / 2;
+        const top = previousRect.bottom - pageRect.top + stackGap + transformOverflow;
+        textPanel.style.top = `${top}px`;
+        textPanel.style.bottom = "auto";
+      }
+    };
+    positionStack();
+
+    if (textPanels.length > 1 && positionClass.startsWith("bottom-") &&
+        proceedHotspot.classList.contains("visible")) {
+      const lastPanelRect = textPanels[textPanels.length - 1].getBoundingClientRect();
+      const proceedRect = proceedHotspot.getBoundingClientRect();
+      const overlapsProceedHorizontally =
+        lastPanelRect.left < proceedRect.right && lastPanelRect.right > proceedRect.left;
+      const overflow = lastPanelRect.bottom - (proceedRect.top - proceedGap);
+
+      if (overlapsProceedHorizontally && overflow > 0) {
+        const firstPanelRect = textPanels[0].getBoundingClientRect();
+        const top = firstPanelRect.top - pageRect.top - overflow;
+        textPanels[0].style.top = `${top}px`;
+        textPanels[0].style.bottom = "auto";
+        positionStack();
+      }
     }
 
     if (textPanels.length > 1) {
@@ -350,6 +378,11 @@ landingButton.addEventListener("click", () => {
 function updateView() {
   const panel = currentPanel();
   updateBreathAnimation(panel);
+  const hasProceed = ![
+    "s1p3", "s1p4", "s2p1", "s2p1_2", "s2p2_1", "s2p4_1", BREATH_PANEL, "s3p7"
+  ].includes(panel);
+  proceedOverlay.classList.toggle("visible", hasProceed);
+  proceedHotspot.classList.toggle("visible", hasProceed);
   selectedField.textContent = thoughtFieldLabels[selectedThoughtIndex];
   storyTextPanels.forEach((textPanel) => {
     textPanel.classList.toggle("visible", textPanel.closest(".comic-page")?.dataset.panel === panel);
@@ -394,11 +427,6 @@ function updateView() {
   panelHotspot.classList.toggle("phone-hotspot", panel === "s2p1_2");
   panelHotspot.classList.toggle("mail-hotspot", panel === "s2p2_1" || panel === "s2p4_1");
   panelHotspot.setAttribute("aria-label", panel === "s2p1_2" ? "Open phone" : "Open mail");
-  const hasProceed = ![
-    "s1p3", "s1p4", "s2p1", "s2p1_2", "s2p2_1", "s2p4_1", BREATH_PANEL, "s3p7"
-  ].includes(panel);
-  proceedOverlay.classList.toggle("visible", hasProceed);
-  proceedHotspot.classList.toggle("visible", hasProceed);
   const hasPrevious = panelIndex > 0 && panel !== "s3p7";
   previousOverlay.classList.toggle("visible", hasPrevious);
   previousOverlay.classList.toggle("disabled", panelIndex === 0);
@@ -430,6 +458,10 @@ function updateView() {
     }, 3000);
   }
   ending.classList.toggle("visible", panel === "s3p7");
+  if (panel === "s3p7") {
+    ending.scrollTop = 0;
+  }
+  updateEndingScrollFade();
   comicImage.classList.toggle("fading-out", panel === "s3p7");
 
   thoughtImages.forEach((image, index) => {
@@ -625,6 +657,10 @@ window.addEventListener("blur", () => {
   }
 });
 
-window.addEventListener("resize", stackStoryTextPanels);
+ending.addEventListener("scroll", updateEndingScrollFade, { passive: true });
+window.addEventListener("resize", () => {
+  stackStoryTextPanels();
+  updateEndingScrollFade();
+});
 
 updateView();

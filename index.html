@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Short+Stack&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
@@ -24,11 +24,12 @@
         <p class="caption story-text-panel top-left"><span>En designstudent sitter hemma vid sin dator och stirrar blankt på skärmen.</span></p>
       </section>
       <section class="comic-page" data-panel="s1p2" aria-label="Comic page s1p2">
-        <p class="caption story-text-panel top-right"><span>Höstens VFU närmar sig, och informationen finns där på skärmen. Ändå kvarstår den stora frågan: vilken inriktning känns egentligen rätt?</span></p>
+        <p class="caption story-text-panel top-right"><span>Höstens VFU närmar sig, och informationen finns där på skärmen.</span></p>
+        <p class="caption story-text-panel top-right"><span> Men vilken inriktning känns egentligen rätt?</span></p>
       </section>
       <section class="comic-page" data-panel="s1p3" aria-label="Comic page s1p3"></section>
       <section class="comic-page" data-panel="s1p4" aria-label="Comic page s1p4">
-        <p class="caption story-text-panel top-left"><span>Efter lång betänketid beslutar studenten sig för att söka efter företag inom <span class="selected-field" id="selectedField"></span>.</span></p>
+        <p class="caption story-text-panel top-left"><span>Efter lång betänketid beslutar sig studenten för att söka efter företag inom <span class="selected-field" id="selectedField"></span>.</span></p>
       </section>
       <section class="comic-page" data-panel="s1p5" aria-label="Comic page s1p5">
         <p class="caption story-text-panel bottom-right"><span>Ansökningar skickas ut till massor av företag!</span></p>
@@ -38,7 +39,7 @@
       </section>
       <section class="comic-page" data-panel="s2p1_2" aria-label="Comic page s2p1_2">
         <p class="caption story-text-panel top-right"><span>Ännu en långsam morgon utan svar från ett enda företag...</span></p>
-        <p class="caption story-text-panel top-right"><span>Men plötligt vibrerar telefonen!</span></p>
+        <p class="caption story-text-panel top-right"><span>Men plötligt vibrerar telefonen.</span></p>
       </section>
       <section class="comic-page" data-panel="s2p2_1" aria-label="Comic page s2p2_1">
         <p class="caption story-text-panel top-right"><span>Ett mail har kommit! Pulsen ökar en aning när studenten öppnar mailet...</span></p>
@@ -47,13 +48,15 @@
         <p class="caption story-text-panel bottom-right"><span>Lika fort som hoppet infann sig försvann det när studenten läser mailet...</span></p>
       </section>
       <section class="comic-page" data-panel="s2p3" aria-label="Comic page s2p3">
-        <p class="caption story-text-panel top-right"><span>Dagar blir till veckor. Studierna tuggar på medan studenten sporadiskt skickar ut fler ansökningar utan några större förhoppningar.</span></p>
+        <p class="caption story-text-panel top-right"><span>Dagar blir till veckor. Studierna tuggar på medan studenten skickar ansökningar utan förhoppningar.</span></p>
       </section>
       <section class="comic-page" data-panel="s2p4_1" aria-label="Comic page s2p4_1">
-        <p class="caption story-text-panel top-right"><span>Ett mail trillar in i studentens inkorg... Säkert ännu ett avslag...</span></p>
+        <p class="caption story-text-panel top-right"><span>Ett mail trillar in i studentens inkorg... </span></p>
+        <p class="caption story-text-panel top-right"><span>Säkert ännu ett avslag...</span></p>
       </section>
       <section class="comic-page" data-panel="s2p4_2" aria-label="Comic page s2p4_2">
-        <p class="caption story-text-panel bottom-right"><span>Studenter kan inte tro att det är sant... Ett företag har nappat på ansökan och vill boka in en intervju!</span></p>
+        <p class="caption story-text-panel bottom-right"><span>Är det verkligen sant?</span></p>
+        <p class="caption story-text-panel bottom-right"><span>Ett företag har nappat på ansökan och vill boka in en intervju!</span></p>
       </section>
       <section class="comic-page" data-panel="s2p5" aria-label="Comic page s2p5">
         <p class="caption story-text-panel top-right"><span>HURRA!</span></p>
@@ -110,12 +113,20 @@
       <button class="image-hotspot confirm-hotspot" id="confirmHotspot" aria-label="Confirm thought and continue"></button>
       <button class="image-hotspot panel-hotspot" id="panelHotspot" aria-label="Open overlay"></button>
       <button class="cancel-hotspot" id="cancelHotspot" aria-label="Change selected thought"></button>
-      <div class="ending" id="ending" aria-live="polite">
-        <p class="ending-message"><span>Ingen stress.</span><span>Det löser sig.</span></p>
-        <button class="home-button" id="homeButton" type="button" aria-label="Return to the landing page">
-          <img class="home-image" src="assets/img/home.png" alt="">
-        </button>
-      </div>
+    </div>
+    <div class="ending" id="ending" aria-live="polite">
+      <button class="home-button" id="homeButton" type="button" aria-label="Return to the landing page">
+        <img class="home-image" src="assets/img/home.png" alt="">
+      </button>
+      <p class="ending-message"><span>Det är inget konstigt med att känna sig osäker, stressad eller nervös när man står inför olika val och risken att bli avvisad.</span>
+      <span>Det kan kännas läskigt att ge sig in i en ny bransch, särskilt när man inte riktigt vet vad som väntar.</span>
+      <span>Jag skulle säga att de flesta känner igen sig i just de här känslorna i sådana situationer.</span>
+      <span>Det du just bevittnat är en gestaltning av min egen resa innan min VFU i stora drag.</span>
+      <span>Jag gav mig in i sökandeprocessen med stora förhoppningar men möttes av många motgångar som medförde en känsla av nederlag, </span>
+      <span>på gränsen till desperation.</span>
+      <span>Det är inte alltid lätt att ta lätt på saker.</span>
+      <span>Det enda man kan göra är att ta sig i kragen och kämpa vidare.</span>
+      <span>Sen kan man ju fråga om hjälp och tips också... osv osv osv</span><span>Johan Andersson, 31, praktikant</span></p>
     </div>
   </main>
 </body>

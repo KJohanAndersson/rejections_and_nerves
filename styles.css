@@ -1,6 +1,8 @@
 :root {
   color-scheme: light;
-  font-family: "Comic Neue", sans-serif;
+  font-family: "Short Stack", cursive;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
   background: #d8d5ce;
   color: #101720;
   --paper: #dadbe7;
@@ -604,15 +606,16 @@ button.thought-hotspot:hover:not(:disabled) {
 }
 
 .ending {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: 2;
+  z-index: 20;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 18px;
+  justify-content: flex-start;
   padding: 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: transparent;
   color: #101720;
   text-align: center;
@@ -628,21 +631,40 @@ button.thought-hotspot:hover:not(:disabled) {
   pointer-events: auto;
 }
 
+.ending.has-more {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 88px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 88px), transparent 100%);
+}
+
 .ending-message {
-  margin: 0;
-  font-size: clamp(26px, 5vw, 56px);
+  color: #dadbe7;
+  width: clamp(16rem, 24vw, 36rem);
+  max-width: calc(100vw - 48px);
+  margin: auto;
+  padding-bottom: 24px;
+  font-size: clamp(13px, 2.5vw, 28px);
   font-weight: 600;
   line-height: 1.15;
+  text-align: left;
 }
 
 .ending-message span {
   display: block;
 }
 
+.ending-message span + span {
+  margin-top: 1em;
+}
+
 .home-button {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  flex: 0 0 auto;
+  z-index: 1;
   display: grid;
   place-items: center;
-  width: clamp(48px, 8vw, 88px);
+  width: clamp(40px, 6vw, 64px);
   aspect-ratio: 1;
   padding: 0;
   border: 0;
